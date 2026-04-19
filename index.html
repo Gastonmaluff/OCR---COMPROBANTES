@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OCR Multienvios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-glow page-glow-a"></div>
+    <div class="page-glow page-glow-b"></div>
+
+    <main class="app-shell">
+      <header class="hero">
+        <h1>Lector de Comprobantes Multienvios</h1>
+        <p>Subí imágenes en lote, extraé campos clave y exportá a CSV o Excel.</p>
+      </header>
+
+      <section class="panel">
+        <div id="dropZone" class="drop-zone">
+          <input id="fileInput" type="file" accept="image/*" multiple hidden />
+          <p>Arrastrá y soltá imágenes aquí</p>
+          <span>o</span>
+          <button id="selectFilesBtn" class="btn btn-primary" type="button">
+            Seleccionar imágenes
+          </button>
+          <small>Formatos recomendados: JPG, PNG, WEBP</small>
+        </div>
+
+        <div class="toolbar">
+          <div class="control-group">
+            <label for="contrastInput">Contraste:</label>
+            <input id="contrastInput" type="range" min="100" max="240" value="170" />
+            <strong id="contrastValue">1.70x</strong>
+          </div>
+          <div class="control-group">
+            <label for="filterStatus">Filtro estado:</label>
+            <select id="filterStatus">
+              <option value="all">Todos</option>
+              <option value="ok">OK</option>
+              <option value="revisar">Revisar</option>
+            </select>
+          </div>
+          <div class="control-group compact">
+            <span id="counterSummary">Procesados: 0 | Revisar: 0</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="processBtn" class="btn btn-accent" type="button">Procesar lote</button>
+          <button id="clearBtn" class="btn btn-muted" type="button">Limpiar lista</button>
+          <button id="copyDestBtn" class="btn btn-muted" type="button">
+            Copiar solo destinatarios
+          </button>
+          <button id="copyDestTelBtn" class="btn btn-muted" type="button">
+            Copiar destinatarios + teléfonos
+          </button>
+          <button id="exportCsvBtn" class="btn btn-muted" type="button">Exportar CSV</button>
+          <button id="exportXlsxBtn" class="btn btn-muted" type="button">Exportar XLSX</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="progressText">Sin procesamiento activo</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>Miniaturas</h2>
+          <small>Podés eliminar o rotar imágenes antes de procesar.</small>
+        </div>
+        <div id="previewGrid" class="preview-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>Resultados</h2>
+          <small>Las filas son editables. Ajustá valores manualmente cuando haga falta.</small>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Archivo</th>
+                <th>Destinatario</th>
+                <th>Teléfono</th>
+                <th>Guía</th>
+                <th>Fecha guía</th>
+                <th>Descripción</th>
+                <th>Total</th>
+                <th>Confianza</th>
+                <th>Estado</th>
+                <th>OCR</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="ocrModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ocrModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="ocrModalTitle">Texto OCR</h3>
+          <button id="closeModalBtn" class="btn btn-muted" type="button">Cerrar</button>
+        </div>
+        <pre id="ocrTextContent"></pre>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="./firebase-config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
