@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
@@ -18,26 +18,27 @@
 
     <main class="app-shell">
       <header class="hero">
-        <h1>Lector de Comprobantes Multienvios</h1>
-        <p>Subí imágenes en lote, extraé campos clave y exportá a CSV o Excel.</p>
+        <h1>Lector OCR de Comprobantes Multienvios</h1>
+        <p>
+          Deteccion automatica de documento, correccion de perspectiva, OCR por zonas y
+          extraccion robusta de campos.
+        </p>
       </header>
 
       <section class="panel">
         <div id="dropZone" class="drop-zone">
           <input id="fileInput" type="file" accept="image/*" multiple hidden />
-          <p>Arrastrá y soltá imágenes aquí</p>
+          <p>Arrastra y suelta imagenes aqui</p>
           <span>o</span>
-          <button id="selectFilesBtn" class="btn btn-primary" type="button">
-            Seleccionar imágenes
-          </button>
-          <small>Formatos recomendados: JPG, PNG, WEBP</small>
+          <button id="selectFilesBtn" class="btn btn-primary" type="button">Seleccionar imagenes</button>
+          <small>Soporta JPG, PNG y WEBP.</small>
         </div>
 
         <div class="toolbar">
           <div class="control-group">
-            <label for="contrastInput">Contraste:</label>
-            <input id="contrastInput" type="range" min="100" max="240" value="170" />
-            <strong id="contrastValue">1.70x</strong>
+            <label for="contrastInput">Contraste OCR:</label>
+            <input id="contrastInput" type="range" min="120" max="260" value="180" />
+            <strong id="contrastValue">1.80x</strong>
           </div>
           <div class="control-group">
             <label for="filterStatus">Filtro estado:</label>
@@ -55,11 +56,9 @@
         <div class="actions">
           <button id="processBtn" class="btn btn-accent" type="button">Procesar lote</button>
           <button id="clearBtn" class="btn btn-muted" type="button">Limpiar lista</button>
-          <button id="copyDestBtn" class="btn btn-muted" type="button">
-            Copiar solo destinatarios
-          </button>
+          <button id="copyDestBtn" class="btn btn-muted" type="button">Copiar solo destinatarios</button>
           <button id="copyDestTelBtn" class="btn btn-muted" type="button">
-            Copiar destinatarios + teléfonos
+            Copiar destinatarios + telefonos
           </button>
           <button id="exportCsvBtn" class="btn btn-muted" type="button">Exportar CSV</button>
           <button id="exportXlsxBtn" class="btn btn-muted" type="button">Exportar XLSX</button>
@@ -73,13 +72,16 @@
           <div class="progress-track">
             <div id="progressBar" class="progress-bar"></div>
           </div>
+          <small id="libStatus" class="lib-status">Cargando librerias OCR...</small>
         </div>
       </section>
 
       <section class="panel">
         <div class="section-head">
-          <h2>Miniaturas</h2>
-          <small>Podés eliminar o rotar imágenes antes de procesar.</small>
+          <h2>Imagenes</h2>
+          <small>
+            Se muestra original y comprobante corregido. Puedes ajustar recorte manual por imagen.
+          </small>
         </div>
         <div id="previewGrid" class="preview-grid"></div>
       </section>
@@ -87,7 +89,7 @@
       <section class="panel">
         <div class="section-head">
           <h2>Resultados</h2>
-          <small>Las filas son editables. Ajustá valores manualmente cuando haga falta.</small>
+          <small>Tabla editable con estado, motivo de revision y confianza por campo.</small>
         </div>
         <div class="table-wrap">
           <table>
@@ -95,14 +97,21 @@
               <tr>
                 <th>Archivo</th>
                 <th>Destinatario</th>
-                <th>Teléfono</th>
-                <th>Guía</th>
-                <th>Fecha guía</th>
-                <th>Descripción</th>
+                <th>Cf. Dest.</th>
+                <th>Telefono</th>
+                <th>Cf. Tel.</th>
+                <th>Guia</th>
+                <th>Cf. Guia</th>
+                <th>Fecha guia</th>
+                <th>Cf. Fecha</th>
+                <th>Descripcion</th>
+                <th>Cf. Desc.</th>
                 <th>Total</th>
-                <th>Confianza</th>
-                <th>Estado</th>
+                <th>Cf. Total</th>
                 <th>OCR</th>
+                <th>Estado</th>
+                <th>Motivo revision</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody id="resultsBody"></tbody>
@@ -114,13 +123,35 @@
     <div id="ocrModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ocrModalTitle">
       <div class="modal-card">
         <div class="modal-head">
-          <h3 id="ocrModalTitle">Texto OCR</h3>
+          <h3 id="ocrModalTitle">Texto OCR bruto</h3>
           <button id="closeModalBtn" class="btn btn-muted" type="button">Cerrar</button>
         </div>
         <pre id="ocrTextContent"></pre>
       </div>
     </div>
 
+    <div id="cropModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+      <div class="modal-card crop-modal-card">
+        <div class="modal-head">
+          <h3 id="cropModalTitle">Ajustar recorte manual</h3>
+          <button id="closeCropModalBtn" class="btn btn-muted" type="button">Cerrar</button>
+        </div>
+        <p class="hint">
+          Mueve los 4 puntos hacia las esquinas del papel. Luego guarda o guarda y reprocesa.
+        </p>
+        <div class="crop-canvas-wrap">
+          <canvas id="cropCanvas"></canvas>
+        </div>
+        <div class="modal-actions">
+          <button id="saveCropBtn" class="btn btn-muted" type="button">Guardar puntos</button>
+          <button id="saveCropAndReprocessBtn" class="btn btn-accent" type="button">
+            Guardar y reprocesar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script async src="https://docs.opencv.org/4.10.0/opencv.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="./firebase-config.js"></script>

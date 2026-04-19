@@ -1,58 +1,68 @@
-# OCR Comprobantes Multienvios (Primera version)
+# OCR Comprobantes Multienvios
 
-Aplicacion web local (sin backend) para:
+Aplicacion web local (sin backend) para procesar fotos reales de comprobantes:
 
-- Cargar imágenes de comprobantes en lote
-- Ejecutar OCR en el navegador con `Tesseract.js`
-- Extraer campos clave (`DESTINATARIO`, `TELEFONO`, `GUIA`, `FECHA GUIA`, `DESCRIPCION`, `TOTAL`)
-- Revisar y editar resultados en tabla
-- Exportar a `CSV` y `XLSX`
+- Carga multiple por lote (drag and drop + selector)
+- Deteccion de documento con OpenCV.js
+- Correccion de perspectiva (tipo escaneo)
+- Fallback manual de recorte con 4 puntos
+- Preprocesado OCR: grises, contraste, threshold adaptativo, reduccion de ruido y sharpen suave
+- OCR por zonas con Tesseract.js
+- Parser tolerante a errores OCR para campos clave
+- Tabla editable con estado y motivo de revision
+- Exportacion a CSV y XLSX
+
+## Campos extraidos
+
+- DESTINATARIO
+- TELEFONO
+- GUIA
+- FECHA GUIA
+- DESCRIPCION
+- TOTAL
+
+## Reglas de revision
+
+La fila queda en `Revisar` si ocurre alguna de estas condiciones:
+
+- destinatario incompleto
+- telefono dudoso
+- guia no detectada
+- OCR debil
+
+Importante: no se permite estado `OK` si el destinatario no cumple validacion minima.
 
 ## Como ejecutar
 
 1. Abri una terminal en esta carpeta.
-2. Levanta un servidor local simple:
+2. Levanta servidor local:
 
 ```powershell
 py -m http.server 5500
 ```
 
-3. Abri en el navegador:
+3. Abri en navegador:
 
 ```text
 http://localhost:5500
 ```
 
-Nota: es mejor usar `http://localhost` en lugar de abrir `index.html` directo, para evitar problemas de carga del worker de OCR.
+## Librerias usadas
 
-## Flujo de uso
+- OpenCV.js (deteccion/recorte/perspectiva/preprocesado)
+- Tesseract.js (OCR)
+- SheetJS (XLSX)
 
-1. Arrastra o selecciona multiples imagenes.
-2. En miniaturas:
-   - Podes eliminar imagenes.
-   - Podes ajustar rotacion por imagen (0, 90, 180, 270 grados).
-3. Ajusta contraste si hace falta.
-4. Presiona **Procesar lote**.
-5. Revisa/edita la tabla.
-6. Exporta a CSV/XLSX o copia destinatarios.
+## Firebase (base)
 
-## Firebase
+Queda incluida configuracion base para evoluciones futuras:
 
-Se agrego configuracion base:
-
-- `firebase-config.js`: config web para futuras integraciones Firebase
-- `firebase.json` y `.firebaserc`: listos para Firebase Hosting
+- `firebase-config.js`
+- `firebase.json`
+- `.firebaserc`
 
 Deploy sugerido:
 
 ```powershell
-npm install -D firebase-tools
-npx firebase-tools login
 npx firebase-tools deploy --only hosting
 ```
-
-## Archivos principales
-
-- `index.html`: estructura principal
-- `styles.css`: diseno visual
-- `app.js`: logica OCR, parseo, tabla editable, exportaciones y utilidades
